@@ -1,8 +1,12 @@
 # Frogman
 
+## [▶ Play it in your browser](https://saedarm.github.io/Frogman/)
+
+https://saedarm.github.io/Frogman/ (computer or phone, nothing to install)
+
 You are a Navy frogman, and also a toad. Raid a harbor, a drone carrier and a factory in Cobaya, a made-up island, and find out who sold it the drones. Built with [Photo2Game](https://github.com/saedarm/Photo2Game) from a group chat screenshot and a drawing. Neither picture is in the game or its files.
 
-## Run it
+## Run it on your own computer
 
     python -m http.server 8000
 
