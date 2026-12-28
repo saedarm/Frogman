@@ -17,7 +17,7 @@ G.rng = seed => { let a = seed | 0; return () => { a = (a + 0x6D2B79F5) | 0; let
 
 // ---------- saves ----------
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(NAME + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(NAME + k, JSON.stringify(v)); } catch { } } };
-const fresh = () => ({ v: 1, room: '', best: null, flags: {} });
+const fresh = () => ({ v: 1, room: '', best: null, flags: {}, up: {}, bag: 0, start: null, cp: null });
 G.load = () => { const s = store.get('-save'); return s && s.v === 1 ? { ...fresh(), ...s } : null; };   // missing fields get defaults, so old saves keep working
 G.keep = () => store.set('-save', G.save);
 G.save = G.load() || fresh();
@@ -68,7 +68,7 @@ I.axes = () => { // movement as x and y from -1 to 1
   if (p) { x += dead(p.axes[0]); y += dead(p.axes[1]); }
   const l = Math.hypot(x, y); return l > 1 ? { x: x / l, y: y / l } : { x, y };
 };
-I.poll = dt => { const p = !G.manual && [...(navigator.getGamepads?.() || [])].find(Boolean); if (!p) return; const dead = v => Math.abs(v) < .18 ? 0 : v; I.look.x += dead(p.axes[2] || 0) * 700 * dt; I.look.y += dead(p.axes[3] || 0) * 500 * dt; for (const [i, a] of [[0, 'jump'], [1, 'dive'], [2, 'use'], [5, 'ride'], [7, 'fire'], [9, 'menu']]) { const on = p.buttons[i]?.pressed; if (on && !padWas[i]) { I.hit[a] = true; I.pad = true; } padWas[i] = on; } };
+I.poll = dt => { const p = !G.manual && [...(navigator.getGamepads?.() || [])].find(Boolean); if (!p) return; const dead = v => Math.abs(v) < .18 ? 0 : v; I.look.x += dead(p.axes[2] || 0) * 700 * dt; I.look.y += dead(p.axes[3] || 0) * 500 * dt; for (const [i, a] of [[0, 'jump'], [1, 'dive'], [2, 'use'], [5, 'ride'], [7, 'fire'], [3, 'gear'], [9, 'menu']]) { const on = p.buttons[i]?.pressed; if (on && !padWas[i]) { I.hit[a] = true; I.pad = true; } padWas[i] = on; } };
 
 // ---------- rooms and the loop ----------
 // Each game file supplies G.clearRoom(), G.tick(dt), G.draw() and G.inside(pos).
@@ -85,7 +85,7 @@ G.step = dt => {
       // Safety net. If this ever counts above zero in a test, there is a hole in the room.
       if (G.inside(G.p)) { if (G.p.ground !== false) G.safe = pos(G.p); } else { G.rescues++; Object.assign(G.p, G.safe, { vy: 0 }); }
     }
-  } else if (G.mode === 'pause' && I.hit.menu) UI.resume();
+  } else if (G.mode === 'pause' && I.hit.menu || G.mode === 'gear' && (I.hit.menu || I.hit.gear)) UI.resume();
   I.hit = {}; I.look.x = I.look.y = 0;
 };
 let last = 0;

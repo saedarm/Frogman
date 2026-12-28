@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frogman</title>
-<meta name="claude:search" content="A 3D stealth action game played in the browser. You are a toad working as a Navy diver, with a rocket strapped to your back, raiding a harbor at night. Swim under searchlight drones, eat them with your tongue, steal cobalt, then face a boss riding a muzzled eagle.">
+<meta name="claude:search" content="A 3D stealth action game played in the browser. You are a toad working as a Navy diver, with a rocket strapped to your back, raiding a harbor at night. Swim under searchlight drones, eat them with your tongue, dodge sonar, swing from cranes, and spend stolen cobalt on rockets or upgrades. Three levels with spoken radio dialogue and two bosses.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@400;600&display=swap">
 <style>
   /* --dark, --light and --accent are set from js/palette.js */
@@ -29,18 +29,19 @@
   .touch #pads { display: flex; } .touch #talk { bottom: 110px; } #pads button { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
   #menu h1 { font-family: "Saira Stencil One", Impact, sans-serif; font-weight: 400; }
   #menu .keys { display: grid; grid-template-columns: auto auto; gap: 2px 16px; font-size: 16px; } #menu .keys b { color: var(--accent); }
-  #pads { display: none !important; } .touch #pads:not([hidden]) { display: grid !important; grid-template-columns: repeat(3, 68px); gap: 10px; } #pads button { width: 68px; height: 68px; font-size: 15px; background: color-mix(in srgb, var(--dark) 70%, transparent); color: var(--light); box-shadow: inset 0 0 0 2px var(--accent); } #pads [data-hit=ride] { grid-column: 2; } #pads [data-hit=jump] { background: var(--accent); color: var(--dark); }
+  #pads { display: none !important; } .touch #pads:not([hidden]) { display: grid !important; grid-template-columns: repeat(3, 68px); gap: 10px; } #pads button { width: 68px; height: 68px; font-size: 15px; background: color-mix(in srgb, var(--dark) 70%, transparent); color: var(--light); box-shadow: inset 0 0 0 2px var(--accent); }  #pads [data-hit=jump] { background: var(--accent); color: var(--dark); }
   #hud { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 220px; pointer-events: none; font-size: 16px; text-shadow: 0 1px 4px #000; }
   .touch #hud { bottom: auto; top: calc(max(16px, env(safe-area-inset-top)) + 52px); }
   .hp { display: flex; gap: 5px; } .hp i { width: 26px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, #a9c25a var(--f), #ffffff30 var(--f)); } .air { height: 7px; margin-top: 6px; border-radius: 4px; background: #ffffff30; overflow: hidden; } .air span { display: block; height: 100%; background: #7fe3e6; }
   .row { margin-top: 6px; white-space: nowrap; } .c { color: var(--accent); font-size: 20px; } .r { margin-left: 10px; color: #ffcf7d; font-weight: 600; } .x { margin-left: 10px; font-weight: 400; opacity: .6; }
-  .eye { font-weight: 600; } .eye span { display: block; height: 5px; border-radius: 3px; background: currentColor; } .Hidden { color: #7fe3e6; } .Noticed { color: #ffd27a; } .Spotted { color: #ff6a55; }
+  .eye { font-weight: 600; } .eye span { display: block; height: 5px; border-radius: 3px; background: currentColor; } .Hidden { color: #7fe3e6; } .Noticed { color: #ffd27a; } .Spotted, .Hunted { color: #ff6a55; }
   #toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 6px 14px; text-align: center; background: color-mix(in srgb, var(--dark) 78%, transparent); border-radius: 6px; pointer-events: none; }
   #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0008; pointer-events: none; }
   #aim, #mark { position: fixed; left: 0; top: 0; pointer-events: none; } #aim { width: 40px; height: 40px; border: 2px dashed #ffffff70; border-radius: 50%; } #aim.near { border: 3px solid #f07a94; }
   #mark { padding: 0 8px; background: var(--accent); color: var(--dark); font-weight: 600; font-size: 15px; border-radius: 4px; }
   .touch #toast { top: calc(max(16px, env(safe-area-inset-top)) + 150px); }
   @media (max-aspect-ratio: 1/1) { #menu { place-content: start; padding-top: 12vh; background: linear-gradient(180deg, color-mix(in srgb, var(--dark) 88%, transparent), transparent 75%) !important; } }
+  #menu .shop { display: grid; gap: 10px; width: min(560px, calc(100vw - 48px)); } .shop button { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; text-align: left; padding: 10px 16px; background: color-mix(in srgb, var(--dark) 70%, transparent); color: var(--light); box-shadow: inset 0 0 0 2px var(--accent); } .shop button:disabled { opacity: .5; box-shadow: inset 0 0 0 2px #ffffff40; } .shop small { font-weight: 400; } .shop b { color: var(--accent); }
   #hurt { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 120px 30px #ff2a1a; } #hurt.on { animation: hurt .6s; } @keyframes hurt { from { opacity: .9; } }
   [hidden] { display: none !important; }
 </style>
@@ -49,15 +50,19 @@
 <canvas id="view"></canvas>
 <div id="top"><div id="goal" hidden></div><div id="info" hidden></div></div><div id="prompt" hidden></div>
 <div id="talk" hidden></div>
-<div id="pads" hidden><button data-hit="ride">Ride</button><button data-hit="fire">Rocket</button><button data-hit="dive">Dive</button><button data-hit="use">Tongue</button><button data-hit="jump">Jump</button></div>
+<div id="pads" hidden><button data-hit="gear">Gear</button><button data-hit="ride">Ride</button><button data-hit="fire">Rocket</button><button data-hit="dive">Dive</button><button data-hit="use">Tongue</button><button data-hit="jump">Jump</button></div>
 <div id="hud" hidden></div><div id="toast" hidden></div><div id="cross" hidden></div><div id="aim" hidden></div><div id="mark" hidden></div><div id="hurt"></div>
 <div id="menu"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="js/palette.js"></script>
 <script src="js/core.js"></script>
+<script src="js/story.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/world.js"></script>
 <script src="js/actors.js"></script>
 <script src="js/game.js"></script>
+<script src="js/levels.js"></script>
 </body>
 </html>

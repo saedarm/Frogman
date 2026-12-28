@@ -40,6 +40,14 @@ const makeDrone = (kind, range, half) => {
   const cone = mesh(new T.ConeGeometry(Math.tan(half) * range, range, 26, 1, true).translate(0, -range / 2, 0).rotateX(-Math.PI / 2), coneMat('#ffd27a'), 0, 0, 0, g); cone.castShadow = cone.receiveShadow = false; cone.renderOrder = 4; return { g, eye, cone, rot };
 };
 
+// The barracuda: a steel fish with one lamp, one bad temper and a sonar.
+const makeSub = () => {
+  const g = new T.Group(); W.root.add(g); const m = mat('#53626a', { metalness: .55, roughness: .35 }), r = mat('#b8402c'); blob(.42, m, 0, 0, 0, .8, .85, 2.5, g, 18); mesh(new T.BoxGeometry(.06, .5, .7), r, 0, .45, -.15, g).rotation.x = -.3; for (const s of [-1, 1]) mesh(new T.BoxGeometry(.7, .05, .35), r, s * .45, -.08, .2, g).rotation.y = s * .5; const tail = new T.Group(); tail.position.z = -.95; g.add(tail); mesh(new T.BoxGeometry(.06, .85, .4), r, 0, 0, -.2, tail); for (let i = 0; i < 7; i++) mesh(new T.ConeGeometry(.045, .16, 4), mat('#dfe4e2'), (i - 3) * .085, -.12, 1, g).rotation.x = Math.PI;
+  const eye = mesh(new T.SphereGeometry(.14, 14, 10), glow('#ffd27a'), 0, .16, .92, g), wave = mesh(new T.SphereGeometry(1, 28, 18), new T.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .3, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, wireframe: true })); wave.castShadow = wave.receiveShadow = false; wave.visible = false; return { g, eye, tail, wave, cd: 2 };
+};
+// Your replacement: the same toad in steel, bigger, with no eyelids.
+const makeReplacement = () => { const a = makeToad(); a.root.traverse(o => { if (!o.material || o === a.tongue || o === a.tip) return; const c = o.material.color; if (o.material.isMeshBasicMaterial) return; o.material = o.material.clone(); o.material.vertexColors = false; const y = c.r > .6 && c.b < .1; if (y) o.material = glow(PAL.red); else o.material.color.set(c.getHSL({}).l > .3 ? '#aab4b8' : '#4a565c'); o.material.metalness = .7; o.material.roughness = .32; o.material.flatShading = true; }); a.lids.forEach(l => { l.visible = false; }); a.root.scale.setScalar(2.7); a.packs = [-1, 0, 1].map(i => mesh(new T.CylinderGeometry(.1, .1, .34, 12), glow(PAL.cobalt), i * .24, .98, -.5, a.g)); return a; };
+
 // The Overseer: a uniform with a security camera where the head should be. His harpy eagle is strapped into it and hates it.
 const makeOverseer = () => {
   const g = new T.Group(); W.root.add(g); const dark = mat('#39424a', { flatShading: true }), pale = mat('#b9bdb8', { flatShading: true }), strap = () => mat('#141210', { roughness: .45 }), wings = [], straps = [];
